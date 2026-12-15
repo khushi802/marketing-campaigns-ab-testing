@@ -1,199 +1,67 @@
-# A/B Testing Marketing Campaigns: Facebook vs AdWords
+# Facebook vs. Google AdWords: Campaign Cost-Effectiveness Analysis
 
-> A data-driven analysis to compare Facebook and AdWords advertising campaigns based on clicks, conversions, cost-effectiveness, and campaign performance.
+**Which ad platform delivers conversions more cost-effectively, and where should the next marketing dollar go?**
 
----
+An A/B comparison of two advertising campaigns using 365 days of daily results (2019). The analysis covers cost per conversion, statistical testing, regression, trends, and a budget-reallocation scenario with a clear recommendation.
 
-## 📌 Overview
+## Key findings
 
-This project analyzes the performance of two digital advertising campaigns — **Facebook Ads** and **AdWords Ads** — using daily campaign data from 2019.
+| Metric (2019) | Facebook | AdWords |
+|---|---:|---:|
+| Total spend | $32,040 | $49,266 |
+| Total conversions | 4,286 | 2,183 |
+| **Cost per conversion** | **$7.48** | **$22.57** |
+| Click-through rate | 2.02% | 1.28% |
+| Conversion rate (per click) | 26.7% | 9.9% |
+| Avg. daily conversions | 11.74 | 5.98 |
 
-The objective is to identify which platform performs better in terms of **clicks, conversions, and overall cost-effectiveness**. The analysis combines exploratory data analysis, statistical testing, correlation analysis, linear regression, and time-based analysis to generate actionable marketing insights.
+- **Facebook is about 3x cheaper per conversion** and was cheaper in all 12 months. AdWords took about 54% more spend for half the conversions.
+- **The difference is statistically significant and large.** Welch t-test and Mann-Whitney U both give p < 0.001. Facebook gets 5.4 to 6.1 more conversions per day (95% bootstrap CI), Cohen's d = 2.4.
+- **The gap appears after the click, not before it.** Cost per click is similar ($1.99 vs. $2.24), but Facebook converts 2.7x more of its clicks.
+- **Facebook is improving; AdWords is flat.** Facebook's daily conversions rise by about 2.7 over the year (p < 0.001); AdWords' do not change (p = 0.88).
+- **Clicks predict Facebook conversions well.** Linear regression scores R-squared of about 0.78 on held-out days (5-fold CV about 0.74). Clicks and conversions correlate at r = 0.87 on Facebook vs. 0.45 on AdWords.
+- **No weekday effect.** Facebook conversions are evenly spread across the week (ANOVA p = 0.77).
 
----
+## Recommendation
 
-## 🎯 Problem Statement
+Shift part of the AdWords budget to Facebook, **gradually (about 10% at a time)** while tracking Facebook's cost per conversion. Moving 20% of the AdWords budget adds about 880 conversions a year if Facebook's cost on the extra dollars stays flat, and still adds about 220 if that cost doubles. The move only stops paying off if Facebook's marginal cost per conversion rises to about 3x its current average.
 
-As a marketing agency, the goal is to maximize the **Return on Investment (ROI)** of clients' advertising campaigns.
+![Cost comparison](images/kpi_comparison.png)
+![Monthly cost per conversion](images/monthly_cost_per_conversion.png)
+![Budget reallocation scenarios](images/reallocation_scenarios.png)
 
-Two advertising campaigns were conducted on Facebook and AdWords. The objective is to determine:
+## Methods
 
-- Which platform generates more conversions?
-- How strongly are clicks related to conversions?
-- Is the difference in conversions statistically significant?
-- How does campaign performance change over time?
-- How does the cost per conversion vary over time?
-- Which platform provides better overall campaign performance?
+1. **Data preparation:** split each platform into a tidy table, validated completeness (no missing values, duplicates or date gaps), and checked that the spend column matches the dataset's own cost-per-click.
+2. **KPI analysis:** spend, conversions, cost per conversion, cost per click, click-through and conversion rates, by platform and by month.
+3. **A/B hypothesis test:** Welch t-test (one-sided), with a normality check (Shapiro-Wilk), a Mann-Whitney U test because the data is not normal, a bootstrap confidence interval, and effect size.
+4. **Correlation and regression:** Pearson and Spearman correlation; linear regression with a train/test split, cross-validation, residual diagnostics, and a comparison of simple vs. multi-feature models.
+5. **Trend and seasonality:** weekday ANOVA, monthly totals, 30-day rolling averages, and trend significance per platform.
+6. **Spend analysis:** stationarity checks (ADF) and spend-vs-conversion correlation.
+7. **Scenario analysis:** net conversions from moving budget, under different assumptions about Facebook's marginal cost.
 
-The findings can help marketing teams make better decisions about **budget allocation and campaign optimization**.
+## Limitations
 
----
+- **No revenue data:** this measures cost per conversion, not ROI. A conversion is only profitable if it is worth more than its cost ($7.48 on Facebook, $22.57 on AdWords).
+- **Observational data:** the two campaigns may have targeted different audiences, so part of the gap may reflect targeting rather than the platform.
+- **One year, daily totals only:** no ad-level, audience or creative data to explain why AdWords converts worse.
+- **Reallocation estimates are scenarios,** not forecasts. The data cannot show how Facebook responds to a larger budget.
 
-## 📊 Dataset
+## Dataset
 
-The dataset contains **365 daily observations** covering the period from **January 1, 2019 to December 31, 2019**.
+`marketing_campaign.csv`: 365 daily rows (1 Jan to 31 Dec 2019). For each platform: ad views, clicks, conversions, daily ad cost, click-through rate, conversion rate and cost per click.
 
-It contains performance metrics for both Facebook and AdWords campaigns.
+## Tools
 
-### Key Features
+Python, Pandas, NumPy, SciPy, Statsmodels, Scikit-learn, Matplotlib, Seaborn, Jupyter Notebook.
 
-| Feature | Description |
-|---|---|
-| `Date` | Date of the campaign |
-| `Facebook Ad Views` | Number of Facebook ad views |
-| `Facebook Ad Clicks` | Number of clicks on Facebook ads |
-| `Facebook Ad Conversions` | Number of conversions from Facebook ads |
-| `Cost per Facebook Ad` | Cost associated with the Facebook campaign |
-| `Facebook Click-Through Rate` | Ratio of clicks to ad views |
-| `Facebook Conversion Rate` | Ratio of conversions to clicks |
-| `Facebook Cost per Click` | Average cost per Facebook click |
-| `AdWords Ad Views` | Number of AdWords ad views |
-| `AdWords Ad Clicks` | Number of clicks on AdWords ads |
-| `AdWords Ad Conversions` | Number of conversions from AdWords ads |
-| `Cost per AdWords Ad` | Cost associated with the AdWords campaign |
-| `AdWords Click-Through Rate` | Ratio of clicks to ad views |
-| `AdWords Conversion Rate` | Ratio of conversions to clicks |
-| `AdWords Cost per Click` | Average cost per AdWords click |
-
----
-
-## 🛠️ Tools and Technologies
-
-### Programming Language
-
-- Python
-
-### Libraries
-
-- **Pandas** — Data manipulation and analysis
-- **NumPy** — Numerical operations
-- **Matplotlib** — Data visualization
-- **Seaborn** — Statistical visualization
-- **SciPy** — Statistical analysis and hypothesis testing
-- **Scikit-learn** — Linear regression and model evaluation
-- **Statsmodels** — Time-series and cointegration analysis
-
-### Environment
-
-- Jupyter Notebook
-
----
-
-## 🔬 Methods
-
-The project follows a structured data analysis workflow:
-
-### 1. Data Loading and Preparation
-
-- Loaded the marketing campaign dataset using Pandas
-- Inspected the dataset structure and dimensions
-- Checked data types
-- Converted the `Date` column into datetime format
-- Generated descriptive statistics
-
-### 2. Exploratory Data Analysis
-
-Analyzed the distribution and performance of Facebook and AdWords campaigns using:
-
-- Histograms
-- Scatter plots
-- Descriptive statistics
-- Conversion category analysis
-
-### 3. Campaign Performance Comparison
-
-Compared Facebook and AdWords based on:
-
-- Ad views
-- Ad clicks
-- Ad conversions
-- Conversion rates
-- Cost-related metrics
-
-### 4. Correlation Analysis
-
-Analyzed the relationship between **ad clicks and conversions** for both platforms.
-
-The observed correlations were:
-
-| Campaign | Clicks vs Conversions |
-|---|---:|
-| Facebook | **0.87** |
-| AdWords | **0.45** |
-
-### 5. Hypothesis Testing
-
-An independent two-sample t-test using Welch's method was performed to determine whether Facebook generated significantly more conversions than AdWords.
-
-**Null Hypothesis (H₀):**
-
-> Facebook does not generate more conversions than AdWords.
-
-**Alternative Hypothesis (H₁):**
-
-> Facebook generates more conversions than AdWords.
-
-### 6. Linear Regression
-
-A linear regression model was developed to analyze whether Facebook ad clicks can be used to predict Facebook conversions.
-
-The model achieved an **R² score of approximately 76.35%**.
-
-### 7. Time-Based Analysis
-
-Facebook conversion trends were analyzed based on:
-
-- Day of the week
-- Month
-- Monthly conversion trends
-
-### 8. Cost per Conversion Analysis
-
-The cost per conversion was analyzed over time to evaluate campaign cost-effectiveness and identify periods with relatively lower advertising costs per conversion.
-
-### 9. Cointegration Analysis
-
-A cointegration test was performed using Statsmodels to examine the long-term relationship between advertising cost and Facebook conversions.
-
----
-
-## 💡 Key / Business Insights
-
-- **Facebook generated higher average conversions** than AdWords in the analyzed dataset.
-- Facebook had a much stronger relationship between clicks and conversions, with a correlation of **0.87**, compared with **0.45** for AdWords.
-- The hypothesis test indicated that the difference in average conversions between Facebook and AdWords was statistically significant.
-- The Facebook regression model achieved an **R² of approximately 76.35%**, indicating that clicks explain a substantial portion of the variation in conversions.
-- Facebook conversions remained relatively consistent throughout the week, with **Monday and Tuesday generally showing higher conversion levels**.
-- Overall Facebook conversions showed an increasing trend across the year, although some months showed lower conversion levels than their neighboring months.
-- Cost per conversion varied across months, helping identify periods of comparatively better advertising efficiency.
-- The analysis provides evidence of a long-term relationship between advertising expenditure and Facebook conversions.
-
----
-
-## ▶️ How to Run This Project
-
-### 1. Clone the Repository
+## How to run
 
 ```bash
-git clone https://github.com/your-username/marketing-campaigns-ab-testing.git
-```
-### 2. Navigate to the Project Directory
-```bash
+git clone https://github.com/khushi802/marketing-campaigns-ab-testing.git
 cd marketing-campaigns-ab-testing
-```
-### 3. Install Required Libraries
-```bash
 pip install -r requirements.txt
+jupyter notebook AB_Testing_Marketing_Campaigns.ipynb
 ```
-### 4. Launch Jupyter Notebook
-```bash
-jupyter notebook
-```
-### 5. Open the Notebook
-```bash
-AB_Testing_Marketing_Campaigns.ipynb
-```
-Make sure the dataset is placed in the same directory as the notebook:
-```bash
-marketing_campaign.csv
-```
+
+Keep `marketing_campaign.csv` in the same folder as the notebook. Charts are saved to `images/` when the notebook runs.
