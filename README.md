@@ -34,13 +34,6 @@ A business could consider moving some of its Google Ads budget to Facebook Ads. 
 
 The analysis estimates that moving 20% of the Google Ads budget could generate around 880 additional conversions in a year if Facebook's cost per conversion stays the same. This is an estimate, not a guaranteed result.
 
-## Project Charts
-
-The following charts are created by the notebook:
-
-- `images/kpi_comparison.png` – compares the main campaign results.
-- `images/monthly_cost_per_conversion.png` – compares monthly cost per conversion.
-- `images/reallocation_scenarios.png` – shows possible results of moving part of the budget.
 
 ## Analysis Steps
 
